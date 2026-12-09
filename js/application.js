@@ -166,7 +166,7 @@ document.addEventListener("DOMContentLoaded", () => {
       submissionForm.remove();
 
       showMessage(
-        "Your application request has been sent. Please contact the DESA administrators if you do not receive confirmation.",
+        "Your application request has been sent. Please wait for the nominations to end you will be informed if found eligible.",
         "info"
       );
 
