@@ -8,6 +8,54 @@
   <title>Apply for DESA Leadership | DeKUT</title>
 
   <link rel="stylesheet" href="./css/styles.css?v=1">
+
+  <style>
+    .eligibility-notice {
+      background: #f5f8f5;
+      border: 1px solid #dce8df;
+      border-left: 4px solid #48c77a;
+      border-radius: 10px;
+      padding: 22px;
+      margin-bottom: 25px;
+    }
+
+    .eligibility-notice h3 {
+      margin: 0 0 12px;
+      color: #17251c;
+      font-size: 1.2rem;
+    }
+
+    .eligibility-notice h4 {
+      margin: 18px 0 8px;
+      color: #263d2e;
+      font-size: 1rem;
+    }
+
+    .eligibility-notice p {
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .eligibility-notice ul {
+      padding-left: 22px;
+      margin: 8px 0 0;
+    }
+
+    .eligibility-notice li {
+      margin-bottom: 7px;
+      line-height: 1.6;
+    }
+
+    .eligibility-notice [hidden] {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      .eligibility-notice {
+        padding: 17px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -52,6 +100,38 @@
             your application.
           </p>
         </div>
+
+        <!-- POSITION ELIGIBILITY INFORMATION -->
+        <div class="eligibility-notice" id="eligibilityNotice" aria-live="polite">
+
+          <h3>Position Eligibility</h3>
+
+          <p id="eligibilityPosition">
+            Select a leadership position to view its eligibility requirements.
+          </p>
+
+          <h4>General Requirements</h4>
+
+          <ul>
+            <li>Must be a registered DESA member.</li>
+
+            <li>
+              Must have paid the membership fee and annual subscription
+              as required by the DESA Constitution.
+            </li>
+
+            <li>
+              Must be reasonably active in DESA meetings.
+            </li>
+          </ul>
+
+          <div id="specificEligibility" hidden>
+            <h4>Position-Specific Requirements</h4>
+            <ul id="specificEligibilityList"></ul>
+          </div>
+
+        </div>
+        <!-- END POSITION ELIGIBILITY INFORMATION -->
 
         <form id="applicationForm" class="application-form application-card">
 
@@ -326,7 +406,108 @@
     </div>
   </footer>
 
- <script src="./js/application.js?v=2"></script>
+  <!-- EXISTING APPLICATION JAVASCRIPT -->
+  <script src="./js/application.js?v=2"></script>
+
+  <!-- POSITION ELIGIBILITY LOGIC -->
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const positionSelect = document.getElementById("position");
+      const positionHeading = document.getElementById("eligibilityPosition");
+      const specificBox = document.getElementById("specificEligibility");
+      const specificList = document.getElementById("specificEligibilityList");
+
+      const requirements = {
+        "Executive Chairperson": [
+          "Must be familiar with the DESA association."
+        ],
+
+        "Vice Chairperson": [
+          "Must be familiar with the DESA association."
+        ],
+
+        "Technical Projects Lead": [
+          "Must be suitably qualified and familiar with different technologies and software programmes."
+        ]
+      };
+
+      function normalize(value) {
+        return value
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+      }
+
+      function updateEligibility() {
+
+        const selectedPosition = positionSelect.value;
+
+        if (!selectedPosition) {
+          positionHeading.textContent =
+            "Select a leadership position to view its eligibility requirements.";
+
+          specificBox.hidden = true;
+          specificList.innerHTML = "";
+
+          return;
+        }
+
+        positionHeading.textContent =
+          "Eligibility requirements for " + selectedPosition;
+
+        const positionRequirements = requirements[selectedPosition] || [];
+
+        specificList.innerHTML = "";
+
+        if (positionRequirements.length > 0) {
+
+          positionRequirements.forEach(function (requirement) {
+
+            const item = document.createElement("li");
+
+            item.textContent = requirement;
+
+            specificList.appendChild(item);
+
+          });
+
+          specificBox.hidden = false;
+
+        } else {
+
+          specificBox.hidden = true;
+
+        }
+      }
+
+      // Read the selected position from the homepage URL.
+      const params = new URLSearchParams(window.location.search);
+
+      const requestedPosition = params.get("position");
+
+      // Automatically select the matching position.
+      if (requestedPosition) {
+
+        const matchingOption = Array.from(positionSelect.options).find(
+          option =>
+            option.value &&
+            normalize(option.value) === normalize(requestedPosition)
+        );
+
+        if (matchingOption) {
+          positionSelect.value = matchingOption.value;
+        }
+
+      }
+
+      // Update eligibility whenever the applicant changes position.
+      positionSelect.addEventListener("change", updateEligibility);
+
+      // Display the initial eligibility information.
+      updateEligibility();
+
+    });
+  </script>
 
 </body>
 </html>
